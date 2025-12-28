@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8"/>
+        <title>태양계 시뮬레이터 v0.2</title>
+        <meta name="description" content="Three.js로 작성된 태양계 시뮬레이터"/>
+        <meta name="author" content="Riccardo Ostani"/>
+        <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
+        <link rel="icon" href="./favicon.svg">
+        <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro" rel="stylesheet"/>
+        <link href="https://fonts.googleapis.com/css?family=Orbitron:400" rel="stylesheet"/>
+        <link href="https://use.fontawesome.com/releases/v5.0.8/css/fontawesome.css" rel="stylesheet">
+        <link href="https://use.fontawesome.com/releases/v5.0.8/css/solid.css" rel="stylesheet">
+        <link href="css/index.css" rel="stylesheet" type="text/css"/>
+    </head>
+    <body>
+        <div id="loading-screen">
+            <p id="loading-logo" class="logo">
+                태양계 시뮬레이터 <sup>v0.1</sup>
+            </p>
+            <progress id="loading-bar"></progress>
+            <p id="loading-text">로딩 중</p>
+        </div>
+        <div id="datetime-menu" class="menu">
+            <div id="datetime-bar">
+                <div id="simulation-btn" class="button">
+                    <span class="tooltip tooltip-bottom">재생</span>
+                    <a href="#" class="fas fa-fw fa-play"></a>
+                </div>
+                <div id="current-datetime"></div>
+                <div id="datetime-btn" class="button">
+                    <span class="tooltip tooltip-bottom">시뮬레이션 설정</span>
+                    <a href="#" class="fas fa-fw fa-calendar-alt"></a>
+                </div>
+            </div>
+            <div id="datetime-settings" class="settings">
+                <div id="datetime-form">
+                    <label>날짜: <input type="date" id="date-picker" /></label>
+                    &nbsp;
+                    <label>시간: <input type="time" step="1" id="time-picker"/></label>
+                    <br/>
+                    <button id="set-datetime-btn">설정</button>
+                    &nbsp;
+                    <button id="current-datetime-btn">현재</button>
+                </div>
+                <br/>
+                <label class="time-scale-label">
+                    시간 배율: 1 시뮬. 초 = <span id="time-scale-label"></span><br/>
+                    <div class="time-scale-wrapper">
+                        <input type="range" min="1" max="9" value="4" step="1" id="simulation-speed">
+                        <div id="time-scale-ticks-container">
+                            <span>1초</span>
+                            <span>1분</span>
+                            <span>1시간</span>
+                            <span>1일</span>
+                            <span>1주</span>
+                            <span>약 1개월</span>
+                            <span>약 3개월</span>
+                            <span>약 6개월</span>
+                            <span>약 1년</span>
+                        </div>
+                    </div>
+                </label>
+            </div>
+        </div>
+        <div id="settings-menu" class="menu settings">
+            <label>객체 크기 배율: <span id="scale-value">10x</span>
+                <input type="range" min="1" max="100" value="10" step="1" id="scale-range">
+            </label>
+            <fieldset>
+                <legend>표시할 객체</legend>
+                <label><input type="checkbox" id="inner-planets" name="inner-planets" checked> 내행성</label>
+                <label><input type="checkbox" id="asteroid-belt" name="asteroid-belt" checked> 소행성대</label>
+                <label><input type="checkbox" id="outer-planets" name="outer-planets" checked> 외행성</label>
+                <label><input type="checkbox" id="dwarf-planets" name="dwarf-planets" checked> 왜소행성</label>
+                <br/>
+                <label><input type="checkbox" id="stars" name="stars" checked> 배경 별</label>
+                <label><input type="checkbox" id="moon" name="moons" checked> 달</label>
+                <label><input type="checkbox" id="hubble" name="hubble"> 허블</label>
+                <label><input type="checkbox" id="tesla" name="tesla"> 테슬라 로드스터</label>
+            </fieldset>
+            <fieldset>
+                <legend>표시</legend>
+                <label><input type="checkbox" id="orbits" name="orbits" checked> 궤도</label>
+                <label><input type="checkbox" id="labels" name="labels" checked> 라벨</label>
+                <label><input type="checkbox" id="stats" name="states" checked> 통계</label>
+                <label><input type="checkbox" id="habitable" name="habitable"> 생명 가능 지대</label>
+                <label><input type="checkbox" id="debug" name="states"> 디버그 도우미</label>
+            </fieldset>
+            <fieldset>
+                <legend>카메라</legend>
+                <label>바라보기:
+                    <select id="look-at" name="look-at">
+                        <option value="inner_system">내태양계</option>
+                        <option value="entire_system">전체 태양계</option>
+                    </select>
+                    (카메라 대상)
+                    <br/>
+                </label>
+                <label id="look-from-label">
+                    <input type="checkbox" id="enable-look-from" name="enable-look-from" /> <span id="look-from"></span>에서 보기
+                    <br/>
+                </label>
+                <label id="follow-target-label">
+                    <input type="checkbox" id="follow-target" name="follow-target" checked> 대상 따라가기
+                </label>
+            </fieldset>
+            <p class="logo">
+                태양계 시뮬레이터 <sup>v0.1</sup>
+            </p>
+        </div>
+        <div id="settings-btn" class="button">
+            <span class="tooltip tooltip-left">설정</span>
+            <a href="#" class="fas fa-cog"></a>
+        </div>
+        <!-- External Libraries -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/91/three.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/stats.js/r16/Stats.min.js"></script>
+        <script src="https://rawcdn.githack.com/mrdoob/three.js/r91/examples/js/controls/OrbitControls.js"></script>
+        <!--<script src="https://rawcdn.githack.com/spite/THREE.MeshLine/master/src/THREE.MeshLine.js"></script>-->
+        <script src="https://rawcdn.githack.com/spite/THREE.MeshLine/5157a4a1411d43c8dda407875c9b71f832d7c5a7/src/THREE.MeshLine.js"></script>
+        <script src="https://s3-us-west-2.amazonaws.com/s.cdpn.io/123879/xRingGeometry.js"></script>
+        <!-- Simulator Project Scripts -->
+        <script src="js/OrbitUtils.js" type="text/javascript"></script>
+        <script src="js/SolarSysUtils.js" type="text/javascript"></script>
+        <script src="js/SolarSysObj.js" type="text/javascript"></script>
+        <script src="js/Star.js" type="text/javascript"></script>
+        <script src="js/OrbitingObj.js" type="text/javascript"></script>
+        <script src="js/NaturalObj.js" type="text/javascript"></script>
+        <script src="js/ArtificialObj.js" type="text/javascript"></script>
+        <script src="js/PlanetRings.js" type="text/javascript"></script>
+        <script src="js/AsteroidBelt.js" type="text/javascript"></script>
+        <script src="js/Simulator.js" type="text/javascript"></script>
+        <script src="js/UI.js" type="text/javascript"></script>
+        <script type="text/javascript">
+            $( document ).ready( function () {
+                let loadingMsg = $( "#loading-text" );
+                let loadingBar = $( "#loading-bar" );
+                
+                loadingMsg.html( "텍스처 데이터 로딩 중..." );
+                loadingBar[0].value = 0;
+                
+                Simulator.loadTextures( "data/textures.json", 
+                    function ( textures ) {
+                        loadingBar[0].value = 50;
+                        loadingMsg.html( "천체 데이터 로딩 중..." );
+                        Simulator.loadObjectsData( "data/bodies.json", textures, function ( data, minYear, maxYear ) {
+                            loadingBar[0].value = 75;
+                            loadingMsg.html( "시뮬레이터 초기화 중..." );
+                            Simulator.initialize( data, "태양", 200 * AU, maxYear );
+                            loadingBar[0].value = 90;
+                            loadingMsg.html( "UI 초기화 중..." );
+                            UI.initialize( data, minYear, maxYear );
+                            loadingBar[0].value = 100;
+                            loadingMsg.html( "로딩 완료!" );
+                            setTimeout( function () {
+                                $( "#loading-screen" ).fadeOut();
+                            }, 500 );
+                        } );
+                    },
+                    function ( loaded, total ) {
+                        // Progress callback for texture loading
+                        let progress = Math.floor( ( loaded / total ) * 50 );
+                        loadingBar[0].value = progress;
+                        loadingMsg.html( "텍스처 로딩 중... (" + loaded + "/" + total + ")" );
+                    }
+                );
+            } );
+        </script>
+    </body>
+</html>

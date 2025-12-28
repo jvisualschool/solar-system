@@ -1,0 +1,12 @@
+# System files
+.DS_Store
+Thumbs.db
+
+# Configuration and Secrets
+deployment_config.json
+*.pem
+*.key
+.env
+
+# Node modules (if applicable in future)
+node_modules/
